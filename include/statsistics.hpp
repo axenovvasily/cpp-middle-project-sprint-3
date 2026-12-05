@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <flat_map>
 #include <flat_set>
+#include <format>
 #include <functional>
 #include <iterator>
 #include <numeric>
@@ -113,3 +114,25 @@ auto getTopNBy(BookDatabase<T> &cont, std::size_t n, Comparator comp) {
 }
 
 }  // namespace bookdb
+
+namespace std {
+template <typename Key, typename T, typename Compare, typename KeyContainer, typename MappedContainer>
+struct formatter<flat_map<Key, T, Compare, KeyContainer, MappedContainer>, char> {
+    template <typename FormatContext>
+    auto format(const flat_map<Key, T, Compare, KeyContainer, MappedContainer> &histogram, FormatContext &fc) const {
+        auto out = fc.out();
+        out = format_to(out, "{{");
+        bool first = true;
+        for (const auto &entry : histogram) {
+            if (!first) {
+                out = format_to(out, ", ");
+            }
+            first = false;
+            out = format_to(out, "{}: {}", entry.first, entry.second);
+        }
+        return format_to(out, "}}");
+    }
+
+    constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
+};
+}  // namespace std
