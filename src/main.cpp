@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <print>
 
 #include "book_database.hpp"
 #include "comparators.hpp"
@@ -19,10 +20,6 @@ int main() {
 
     // Create a book database
     BookDatabase<std::vector<Book>> db;
-
-    /*
-
-    Код закомментирован, чтобы не приводить к ошибке компиляции
 
     // Add some books
     db.EmplaceBack("1984", "George Orwell", 1949, Genre::SciFi, 4., 190);
@@ -69,7 +66,6 @@ int main() {
     if (orwellBookIt != db.end()) {
         std::print("\n\nTransparent lookup by authors. Found Orwell's book: {}\n", *orwellBookIt);
     }
-    */
 
     return 0;
 }

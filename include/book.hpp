@@ -2,16 +2,32 @@
 
 #include <format>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
 namespace bookdb {
 
 enum class Genre { Fiction, NonFiction, SciFi, Biography, Mystery, Unknown };
 
-// Ваш код для constexpr преобразования строк в enum::Genre и наоборот здесь
-
-constexpr Genre GenreFromString(std::string_view s) {
-    // Ваш код здесь
+constexpr Genre GenreFromString(std::string_view name) noexcept {
+    if (name == "Fiction") {
+        return Genre::Fiction;
+    }
+    if (name == "NonFiction") {
+        return Genre::NonFiction;
+    }
+    if (name == "SciFi") {
+        return Genre::SciFi;
+    }
+    if (name == "Biography") {
+        return Genre::Biography;
+    }
+    if (name == "Mystery") {
+        return Genre::Mystery;
+    }
+    if (name == "Unknown") {
+        return Genre::Unknown;
+    }
     return Genre::Unknown;
 }
 
@@ -25,8 +41,33 @@ struct Book {
     double rating;
     int read_count;
 
-    // Ваш код для конструкторов здесь
+    constexpr Book(std::string_view book_title, std::string_view book_author, int book_year, Genre book_genre,
+                   double book_rating, int book_read_count)
+        : author(book_author), title(book_title), year(book_year), genre(book_genre), rating(book_rating),
+          read_count(book_read_count) {}
+
+    constexpr Book(std::string_view book_title, std::string_view book_author, int book_year,
+                   std::string_view book_genre, double book_rating, int book_read_count)
+        : Book(book_title, book_author, book_year, GenreFromString(book_genre), book_rating, book_read_count) {}
 };
+
+static_assert(GenreFromString("Mystery") == Genre::Mystery);
+static_assert(GenreFromString("no-such-genre") == Genre::Unknown);
+
+namespace {
+
+constexpr bool ConstructorsAreConstexpr() {
+    const Book by_enum{"1984", "George Orwell", 1949, Genre::SciFi, 4.0, 190};
+    const Book by_name{"Dune", "Frank Herbert", 1965, "SciFi", 4.6, 50};
+    return by_enum.title == "1984" && by_enum.author == "George Orwell" && by_enum.year == 1949 &&
+           by_enum.genre == Genre::SciFi && by_enum.rating == 4.0 && by_enum.read_count == 190 &&
+           by_name.genre == Genre::SciFi && by_name.author == "Frank Herbert";
+}
+
+static_assert(ConstructorsAreConstexpr());
+
+}  // namespace
+
 }  // namespace bookdb
 
 namespace std {
@@ -57,6 +98,15 @@ struct formatter<bookdb::Genre, char> {
     }
 };
 
-// Ваш код для std::formatter<Book> здесь
+template <>
+struct formatter<bookdb::Book, char> {
+    template <typename FormatContext>
+    auto format(const bookdb::Book &book, FormatContext &fc) const {
+        return format_to(fc.out(), "\"{}\" by {} ({}) [{}] rating: {} reads: {}", book.title, book.author, book.year,
+                         book.genre, book.rating, book.read_count);
+    }
+
+    constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
+};
 
 }  // namespace std
